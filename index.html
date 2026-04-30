@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Caesar Cipher Encryption Tool</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 20px;
+    }
+
+    h1, h2 {
+      color: #38bdf8;
+    }
+
+    textarea, input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 6px;
+      border: none;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 16px;
+      background: #38bdf8;
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .box {
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+
+    .result {
+      background: #020617;
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+
+    .shift {
+      color: #22c55e;
+      font-weight: bold;
+    }
+
+    footer {
+      margin-top: 30px;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🔐 Encryption / Decryption Tool</h1>
+
+<!-- Caesar Encrypt / Decrypt -->
+<div class="box">
+  <h2>Caesar Cipher (Encrypt / Decrypt)</h2>
+
+  <textarea id="text" placeholder="Enter text here..."></textarea>
+  <input type="number" id="shift" placeholder="Shift (default 3)" value="3">
+
+  <button onclick="encrypt()">Encrypt</button>
+  <button onclick="decrypt()">Decrypt</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<!-- Caesar Analyzer -->
+<div class="box">
+  <h2>🔓 Caesar Cipher Analyzer (Brute‑Force Attack)</h2>
+  <p>
+    This tool breaks a Caesar cipher by trying <strong>all 26 shifts</strong>,
+    showing why Caesar cipher is insecure.
+  </p>
+
+  <textarea id="ciphertext" placeholder="Enter Caesar‑encrypted text..."></textarea>
+  <button onclick="analyze()">Analyze Cipher</button>
+
+  <div id="analysisOutput"></div>
+</div>
+
+<footer>
+  ⚠️ Educational tool only. Caesar cipher is not secure and should never be used
+  for real‑world security.
+</footer>
+
+<script>
+// Caesar cipher core logic
+function caesar(text, shift) {
+  let result = "";
+  shift = shift % 26;
+
+  for (let char of text) {
+    if (/[a-z]/i.test(char)) {
+      let code = char.charCodeAt(0);
+      let base = (code >= 65 && code <= 90) ? 65 : 97;
+      result += String.fromCharCode(
+        ((code - base + shift + 26) % 26) + base
+      );
+    } else {
+      result += char;
+    }
+  }
+  return result;
+}
+
+// Encrypt
+function encrypt() {
+  const text = document.getElementById("text").value;
+  const shift = parseInt(document.getElementById("shift").value || 3);
+  document.getElementById("result").innerText =
+    "✅ Encrypted: " + caesar(text, shift);
+}
+
+// Decrypt
+function decrypt() {
+  const text = document.getElementById("text").value;
+  const shift = parseInt(document.getElementById("shift").value || 3);
+  document.getElementById("result").innerText =
+    "✅ Decrypted: " + caesar(text, -shift);
+}
+
+// Analyzer (Brute-force Caesar)
+function analyze() {
+  const input = document.getElementById("ciphertext").value;
+  const output = document.getElementById("analysisOutput");
+  output.innerHTML = "";
+
+  if (!input.trim()) {
+    output.innerHTML = "<p>❌ Please enter some text.</p>";
+    return;
+  }
+
+  for (let shift = 0; shift < 26; shift++) {
+    const decrypted = caesar(input, -shift);
+    const div = document.createElement("div");
+    div.className = "result";
+    div.innerHTML = `<span class="shift">Shift ${shift}:</span> ${decrypted}`;
+    output.appendChild(div);
+  }
+}
+</script>
+
+</body>
+</html>
